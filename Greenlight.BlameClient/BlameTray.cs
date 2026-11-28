@@ -72,6 +72,13 @@ public sealed class BlameTray : IDisposable
         // nothing at all when clicked reads as a hung one, and "shut up for a minute" is by
         // some distance the thing somebody will most want from this app in a hurry.
         _tray.Clicked += (_, _) => SetWatching(!(IsWatching?.Invoke() ?? true));
+
+        // Registered with the application, not just created. Up to Avalonia 12.1 a TrayIcon
+        // built in code put itself in the notification area on IsVisible alone; from 12.2 one
+        // the application does not know about never gets a real icon behind it — no error, the
+        // app runs, and the tray is simply empty. For an app that is otherwise invisible until
+        // a build breaks, that leaves no way to mute it, quit it, or even tell it is running.
+        TrayIcon.SetIcons(Avalonia.Application.Current!, [_tray]);
     }
 
     /// <summary>Whether a breakage would currently raise a notice.</summary>
